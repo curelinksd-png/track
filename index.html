@@ -1,0 +1,1380 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>متتبع الميزانية</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #0d9488;
+            --primary-dark: #0f766e;
+            --primary-light: #14b8a6;
+            --accent: #f59e0b;
+            --accent-light: #fbbf24;
+            --income: #10b981;
+            --income-dark: #059669;
+            --expense: #ef4444;
+            --expense-dark: #dc2626;
+            --bg-primary: #f0fdfa;
+            --bg-secondary: #ffffff;
+            --bg-card: #ffffff;
+            --text-primary: #134e4a;
+            --text-secondary: #5f7470;
+            --text-muted: #94a3b8;
+            --border: #e2e8f0;
+            --shadow: 0 4px 20px rgba(13, 148, 136, 0.15);
+            --shadow-hover: 0 8px 30px rgba(13, 148, 136, 0.25);
+        }
+
+        .dark {
+            --primary: #2dd4bf;
+            --primary-dark: #14b8a6;
+            --primary-light: #5eead4;
+            --accent: #fbbf24;
+            --income: #34d399;
+            --income-dark: #10b981;
+            --expense: #f87171;
+            --expense-dark: #ef4444;
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-card: #1e293b;
+            --text-primary: #f0fdfa;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --border: #334155;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            --shadow-hover: 0 8px 30px rgba(45, 212, 191, 0.2);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            transition: all 0.3s ease;
+        }
+
+        .app-container {
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 16px;
+            padding-bottom: 100px;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 20px 0;
+            animation: slideDown 0.6s ease;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .header-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow);
+        }
+
+        .header-icon i {
+            font-size: 28px;
+            color: white;
+        }
+
+        .header-title {
+            flex: 1;
+            text-align: right;
+            margin-right: 15px;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .btn-settings {
+            width: 44px;
+            height: 44px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-settings:hover {
+            color: var(--primary);
+            border-color: var(--primary);
+        }
+
+        /* Sync Status */
+        .sync-status {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px;
+            background: var(--bg-card);
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 13px;
+            color: var(--text-secondary);
+            border: 1px solid var(--border);
+        }
+
+        .sync-status.connected {
+            background: rgba(16, 185, 129, 0.1);
+            border-color: var(--income);
+            color: var(--income);
+        }
+
+        .sync-status.error {
+            background: rgba(239, 68, 68, 0.1);
+            border-color: var(--expense);
+            color: var(--expense);
+        }
+
+        .sync-status i {
+            font-size: 14px;
+        }
+
+        .btn-sync {
+            padding: 6px 12px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-family: 'Tajawal', sans-serif;
+            font-size: 12px;
+            cursor: pointer;
+            margin-right: auto;
+        }
+
+        .btn-sync:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-sync.syncing i {
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Dashboard Cards */
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+            animation: fadeIn 0.6s ease 0.2s both;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .dash-card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 16px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+        }
+
+        .dash-card.balance {
+            grid-column: span 2;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            border: none;
+            text-align: center;
+            padding: 24px;
+        }
+
+        .dash-card.balance .dash-label,
+        .dash-card.balance .dash-value {
+            color: white;
+        }
+
+        .dash-card.income {
+            border-right: 4px solid var(--income);
+        }
+
+        .dash-card.expense {
+            border-right: 4px solid var(--expense);
+        }
+
+        .dash-label {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .dash-value {
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .dash-card.balance .dash-value {
+            font-size: 32px;
+        }
+
+        .dash-value.positive { color: var(--income); }
+        .dash-value.negative { color: var(--expense); }
+
+        /* Tabs */
+        .main-tabs {
+            display: flex;
+            background: var(--bg-card);
+            border-radius: 14px;
+            padding: 5px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border);
+        }
+
+        .main-tab {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            background: transparent;
+            font-family: 'Tajawal', sans-serif;
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            cursor: pointer;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .main-tab.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .main-tab.income-tab.active {
+            background: var(--income);
+        }
+
+        .main-tab.expense-tab.active {
+            background: var(--expense);
+        }
+
+        /* Form */
+        .add-form {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            margin-bottom: 20px;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .form-title {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-title.income { color: var(--income); }
+        .form-title.expense { color: var(--expense); }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px 14px;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            font-family: 'Tajawal', sans-serif;
+            font-size: 16px;
+            color: var(--text-primary);
+            background: var(--bg-secondary);
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            font-family: 'Tajawal', sans-serif;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            color: white;
+        }
+
+        .btn-submit.income {
+            background: linear-gradient(135deg, var(--income) 0%, var(--income-dark) 100%);
+        }
+
+        .btn-submit.expense {
+            background: linear-gradient(135deg, var(--expense) 0%, var(--expense-dark) 100%);
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        /* Transactions List */
+        .transactions-section {
+            animation: fadeIn 0.6s ease 0.3s both;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .filter-select {
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-family: 'Tajawal', sans-serif;
+            font-size: 13px;
+            background: var(--bg-card);
+            color: var(--text-primary);
+        }
+
+        .transactions-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .transaction-card {
+            background: var(--bg-card);
+            border-radius: 14px;
+            padding: 14px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .transaction-card:hover {
+            transform: translateX(-3px);
+        }
+
+        .trans-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .trans-icon.income {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--income);
+        }
+
+        .trans-icon.expense {
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--expense);
+        }
+
+        .trans-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .trans-category {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 2px;
+        }
+
+        .trans-date {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .trans-amount {
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .trans-amount.income { color: var(--income); }
+        .trans-amount.expense { color: var(--expense); }
+
+        .btn-delete {
+            width: 36px;
+            height: 36px;
+            border: none;
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--expense);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-delete:hover {
+            background: var(--expense);
+            color: white;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-muted);
+        }
+
+        .empty-state i {
+            font-size: 50px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        /* Categories Icons */
+        .cat-salary { background: linear-gradient(135deg, #d1fae5, #a7f3d0); color: #065f46; }
+        .cat-bonus { background: linear-gradient(135deg, #fef3c7, #fde68a); color: #92400e; }
+        .cat-car { background: linear-gradient(135deg, #dbeafe, #bfdbfe); color: #1e40af; }
+        .cat-tamara { background: linear-gradient(135deg, #fce7f3, #fbcfe8); color: #9d174d; }
+        .cat-fuel { background: linear-gradient(135deg, #fef3c7, #fde68a); color: #92400e; }
+        .cat-phone { background: linear-gradient(135deg, #e0e7ff, #c7d2fe); color: #3730a3; }
+        .cat-internet { background: linear-gradient(135deg, #cffafe, #a5f3fc); color: #0e7490; }
+        .cat-electricity { background: linear-gradient(135deg, #fef9c3, #fef08a); color: #854d0e; }
+        .cat-savings { background: linear-gradient(135deg, #d1fae5, #a7f3d0); color: #065f46; }
+        .cat-kids { background: linear-gradient(135deg, #fce7f3, #fbcfe8); color: #9d174d; }
+        .cat-health { background: linear-gradient(135deg, #fee2e2, #fecaca); color: #991b1b; }
+        .cat-gift { background: linear-gradient(135deg, #ede9fe, #ddd6fe); color: #5b21b6; }
+        .cat-grocery { background: linear-gradient(135deg, #dcfce7, #bbf7d0); color: #166534; }
+        .cat-daily { background: linear-gradient(135deg, #ffedd5, #fed7aa); color: #9a3412; }
+        .cat-other { background: linear-gradient(135deg, #e5e7eb, #d1d5db); color: #374151; }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            padding: 20px;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 24px;
+            max-width: 400px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            transform: scale(0.9);
+            transition: all 0.3s ease;
+        }
+
+        .modal-overlay.active .modal {
+            transform: scale(1);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h3 {
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-close {
+            width: 36px;
+            height: 36px;
+            border: none;
+            background: var(--bg-secondary);
+            color: var(--text-secondary);
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        .settings-info {
+            background: rgba(13, 148, 136, 0.1);
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 20px;
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .settings-info code {
+            background: var(--bg-secondary);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+
+        .settings-form .form-group {
+            margin-bottom: 16px;
+        }
+
+        .settings-form textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            font-family: monospace;
+            font-size: 13px;
+            color: var(--text-primary);
+            background: var(--bg-secondary);
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .settings-form textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .btn-save {
+            width: 100%;
+            padding: 14px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-family: 'Tajawal', sans-serif;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* Confirm Modal */
+        .confirm-modal .modal {
+            text-align: center;
+            max-width: 320px;
+        }
+
+        .confirm-icon {
+            width: 60px;
+            height: 60px;
+            background: rgba(239, 68, 68, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 16px;
+        }
+
+        .confirm-icon i {
+            font-size: 26px;
+            color: var(--expense);
+        }
+
+        .confirm-modal h3 {
+            margin-bottom: 10px;
+        }
+
+        .confirm-modal p {
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+        }
+
+        .confirm-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .confirm-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-family: 'Tajawal', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .confirm-btn.cancel {
+            background: var(--bg-secondary);
+            color: var(--text-secondary);
+        }
+
+        .confirm-btn.delete {
+            background: var(--expense);
+            color: white;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--text-primary);
+            color: var(--bg-primary);
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 14px;
+            box-shadow: var(--shadow);
+            z-index: 1001;
+            opacity: 0;
+            transition: all 0.4s ease;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Loading */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1002;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .loading-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid var(--border);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-top">
+                <div class="header-icon">
+                    <i class="fas fa-wallet"></i>
+                </div>
+                <div class="header-title">
+                    <h1>متتبع الميزانية</h1>
+                    <p>إدارة الدخل والمصروفات</p>
+                </div>
+                <button class="btn-settings" onclick="openSettings()">
+                    <i class="fas fa-cog"></i>
+                </button>
+            </div>
+
+            <div class="sync-status" id="syncStatus">
+                <i class="fas fa-link-slash"></i>
+                <span>غير متصل بـ Google Sheets</span>
+                <button class="btn-sync" onclick="openSettings()">إعداد</button>
+            </div>
+        </header>
+
+        <!-- Dashboard -->
+        <div class="dashboard">
+            <div class="dash-card balance">
+                <div class="dash-label"><i class="fas fa-scale-balanced"></i> الرصيد المتبقي</div>
+                <div class="dash-value" id="balanceValue">0 ر.س</div>
+            </div>
+            <div class="dash-card income">
+                <div class="dash-label"><i class="fas fa-arrow-down"></i> الدخل</div>
+                <div class="dash-value positive" id="incomeValue">0 ر.س</div>
+            </div>
+            <div class="dash-card expense">
+                <div class="dash-label"><i class="fas fa-arrow-up"></i> المصروفات</div>
+                <div class="dash-value negative" id="expenseValue">0 ر.س</div>
+            </div>
+        </div>
+
+        <!-- Main Tabs -->
+        <div class="main-tabs">
+            <button class="main-tab income-tab active" data-tab="income">
+                <i class="fas fa-plus-circle"></i> دخل
+            </button>
+            <button class="main-tab expense-tab" data-tab="expense">
+                <i class="fas fa-minus-circle"></i> مصروف
+            </button>
+            <button class="main-tab" data-tab="history">
+                <i class="fas fa-clock-rotate-left"></i> السجل
+            </button>
+        </div>
+
+        <!-- Income Form -->
+        <div class="add-form" id="incomeForm">
+            <div class="form-title income">
+                <i class="fas fa-plus-circle"></i> إضافة دخل
+            </div>
+            <form onsubmit="addTransaction(event, 'income')">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>المبلغ</label>
+                        <input type="number" id="incomeAmount" placeholder="0.00" step="0.01" min="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label>المصدر</label>
+                        <select id="incomeCategory" required>
+                            <option value="salary">💰 راتب</option>
+                            <option value="bonus">🎁 مكافأة</option>
+                            <option value="other_income">📦 دخل آخر</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>التاريخ</label>
+                    <input type="date" id="incomeDate" required>
+                </div>
+                <div class="form-group">
+                    <label>ملاحظات (اختياري)</label>
+                    <input type="text" id="incomeNote" placeholder="أي تفاصيل إضافية...">
+                </div>
+                <button type="submit" class="btn-submit income">
+                    <i class="fas fa-plus"></i> إضافة الدخل
+                </button>
+            </form>
+        </div>
+
+        <!-- Expense Form -->
+        <div class="add-form" id="expenseForm" style="display: none;">
+            <div class="form-title expense">
+                <i class="fas fa-minus-circle"></i> إضافة مصروف
+            </div>
+            <form onsubmit="addTransaction(event, 'expense')">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>المبلغ</label>
+                        <input type="number" id="expenseAmount" placeholder="0.00" step="0.01" min="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label>التصنيف</label>
+                        <select id="expenseCategory" required>
+                            <option value="car_installment">🚗 أقساط عربية</option>
+                            <option value="tamara">🛒 أقساط تمارا</option>
+                            <option value="fuel">⛽ بنزين</option>
+                            <option value="phone_bill">📱 فاتورة اتصالات</option>
+                            <option value="internet_bill">🌐 فاتورة انترنت</option>
+                            <option value="electricity_bill">💡 فاتورة كهرباء</option>
+                            <option value="savings">💰 صندوق</option>
+                            <option value="kids">👨‍👧‍👦 مصاريف للأبناء</option>
+                            <option value="health">💊 علاجات وأدوية</option>
+                            <option value="gift">🎁 هدية أو مساعدة</option>
+                            <option value="grocery">🛍️ مواد تموينية</option>
+                            <option value="daily">🍞 خبز ومصاريف يومية</option>
+                            <option value="other">📦 أخرى</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>التاريخ</label>
+                    <input type="date" id="expenseDate" required>
+                </div>
+                <div class="form-group">
+                    <label>ملاحظات (اختياري)</label>
+                    <input type="text" id="expenseNote" placeholder="أي تفاصيل إضافية...">
+                </div>
+                <button type="submit" class="btn-submit expense">
+                    <i class="fas fa-minus"></i> إضافة المصروف
+                </button>
+            </form>
+        </div>
+
+        <!-- History Section -->
+        <div class="transactions-section" id="historySection" style="display: none;">
+            <div class="section-header">
+                <h2 class="section-title">سجل المعاملات</h2>
+                <select class="filter-select" id="historyFilter" onchange="renderTransactions()">
+                    <option value="all">الكل</option>
+                    <option value="income">الدخل فقط</option>
+                    <option value="expense">المصروفات فقط</option>
+                </select>
+            </div>
+            <div class="transactions-list" id="transactionsList"></div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="modal-overlay" id="settingsModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3><i class="fas fa-cog"></i> إعدادات Google Sheets</h3>
+                <button class="btn-close" onclick="closeSettings()"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="settings-info">
+                <strong>خطوات الربط:</strong><br>
+                1. أنشئ Google Sheet جديد<br>
+                2. اذهب إلى Extensions → Apps Script<br>
+                3. الصق الكود من الأسفل واحفظه<br>
+                4. انشره كـ Web App (Deploy → New deployment)<br>
+                5. انسخ رابط الـ Web App هنا
+            </div>
+            <div class="settings-form">
+                <div class="form-group">
+                    <label>رابط Google Apps Script</label>
+                    <input type="url" id="sheetUrl" placeholder="https://script.google.com/...">
+                </div>
+                <button class="btn-save" onclick="saveSettings()">
+                    <i class="fas fa-save"></i> حفظ وربط
+                </button>
+            </div>
+            <details style="margin-top: 20px;">
+                <summary style="cursor: pointer; color: var(--primary); font-weight: 600;">
+                    <i class="fas fa-code"></i> كود Google Apps Script
+                </summary>
+                <pre style="background: var(--bg-secondary); padding: 12px; border-radius: 10px; font-size: 11px; overflow-x: auto; margin-top: 10px; direction: ltr; text-align: left;">
+function doGet(e) {
+  return handleRequest(e);
+}
+
+function doPost(e) {
+  return handleRequest(e);
+}
+
+function handleRequest(e) {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  const action = e.parameter.action;
+
+  // Enable CORS
+  const output = ContentService.createTextOutput();
+  output.setMimeType(ContentService.MimeType.JSON);
+
+  try {
+    if (action === 'get') {
+      const data = sheet.getDataRange().getValues();
+      const headers = data[0];
+      const rows = data.slice(1).map(row => {
+        const obj = {};
+        headers.forEach((h, i) => obj[h] = row[i]);
+        return obj;
+      });
+      output.setContent(JSON.stringify({success: true, data: rows}));
+    }
+    else if (action === 'add') {
+      const row = JSON.parse(e.parameter.row);
+      if (sheet.getLastRow() === 0) {
+        sheet.appendRow(['id','type','category','amount','date','note','timestamp']);
+      }
+      sheet.appendRow([row.id, row.type, row.category, row.amount, row.date, row.note, row.timestamp]);
+      output.setContent(JSON.stringify({success: true}));
+    }
+    else if (action === 'delete') {
+      const id = e.parameter.id;
+      const data = sheet.getDataRange().getValues();
+      for (let i = 1; i < data.length; i++) {
+        if (data[i][0] == id) {
+          sheet.deleteRow(i + 1);
+          break;
+        }
+      }
+      output.setContent(JSON.stringify({success: true}));
+    }
+    else {
+      output.setContent(JSON.stringify({success: false, error: 'Invalid action'}));
+    }
+  } catch (err) {
+    output.setContent(JSON.stringify({success: false, error: err.toString()}));
+  }
+
+  return output;
+}</pre>
+            </details>
+        </div>
+    </div>
+
+    <!-- Confirm Delete Modal -->
+    <div class="modal-overlay confirm-modal" id="confirmModal">
+        <div class="modal">
+            <div class="confirm-icon">
+                <i class="fas fa-trash-alt"></i>
+            </div>
+            <h3>حذف المعاملة</h3>
+            <p>هل أنت متأكد من حذف هذه المعاملة؟</p>
+            <div class="confirm-buttons">
+                <button class="confirm-btn cancel" onclick="closeConfirm()">إلغاء</button>
+                <button class="confirm-btn delete" onclick="confirmDelete()">حذف</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <!-- Loading -->
+    <div class="loading-overlay" id="loading">
+        <div class="loading-spinner"></div>
+    </div>
+
+    <script>
+        // Dark mode
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            document.documentElement.classList.toggle('dark', event.matches);
+        });
+
+        // State
+        let transactions = [];
+        let sheetUrl = '';
+        let deleteId = null;
+        let currentTab = 'income';
+
+        // Categories config
+        const categories = {
+            // Income
+            salary: { icon: 'fa-money-bill-wave', label: 'راتب', class: 'cat-salary' },
+            bonus: { icon: 'fa-gift', label: 'مكافأة', class: 'cat-bonus' },
+            other_income: { icon: 'fa-coins', label: 'دخل آخر', class: 'cat-other' },
+            // Expenses
+            car_installment: { icon: 'fa-car', label: 'أقساط عربية', class: 'cat-car' },
+            tamara: { icon: 'fa-cart-shopping', label: 'أقساط تمارا', class: 'cat-tamara' },
+            fuel: { icon: 'fa-gas-pump', label: 'بنزين', class: 'cat-fuel' },
+            phone_bill: { icon: 'fa-mobile-screen', label: 'فاتورة اتصالات', class: 'cat-phone' },
+            internet_bill: { icon: 'fa-wifi', label: 'فاتورة انترنت', class: 'cat-internet' },
+            electricity_bill: { icon: 'fa-bolt', label: 'فاتورة كهرباء', class: 'cat-electricity' },
+            savings: { icon: 'fa-piggy-bank', label: 'صندوق', class: 'cat-savings' },
+            kids: { icon: 'fa-children', label: 'مصاريف للأبناء', class: 'cat-kids' },
+            health: { icon: 'fa-kit-medical', label: 'علاجات وأدوية', class: 'cat-health' },
+            gift: { icon: 'fa-hand-holding-heart', label: 'هدية أو مساعدة', class: 'cat-gift' },
+            grocery: { icon: 'fa-basket-shopping', label: 'مواد تموينية', class: 'cat-grocery' },
+            daily: { icon: 'fa-bread-slice', label: 'خبز ومصاريف يومية', class: 'cat-daily' },
+            other: { icon: 'fa-box', label: 'أخرى', class: 'cat-other' }
+        };
+
+        // Init
+        document.addEventListener('DOMContentLoaded', () => {
+            // Set today's date
+            document.getElementById('incomeDate').valueAsDate = new Date();
+            document.getElementById('expenseDate').valueAsDate = new Date();
+
+            // Tab switching
+            document.querySelectorAll('.main-tab').forEach(tab => {
+                tab.addEventListener('click', () => switchTab(tab.dataset.tab));
+            });
+
+            updateUI();
+        });
+
+        // Switch tabs
+        function switchTab(tab) {
+            currentTab = tab;
+            document.querySelectorAll('.main-tab').forEach(t => t.classList.remove('active'));
+            document.querySelector(`[data-tab="${tab}"]`).classList.add('active');
+
+            document.getElementById('incomeForm').style.display = tab === 'income' ? 'block' : 'none';
+            document.getElementById('expenseForm').style.display = tab === 'expense' ? 'block' : 'none';
+            document.getElementById('historySection').style.display = tab === 'history' ? 'block' : 'none';
+
+            if (tab === 'history') renderTransactions();
+        }
+
+        // Add transaction
+        async function addTransaction(e, type) {
+            e.preventDefault();
+
+            const prefix = type === 'income' ? 'income' : 'expense';
+            const transaction = {
+                id: Date.now().toString(),
+                type: type,
+                category: document.getElementById(`${prefix}Category`).value,
+                amount: parseFloat(document.getElementById(`${prefix}Amount`).value),
+                date: document.getElementById(`${prefix}Date`).value,
+                note: document.getElementById(`${prefix}Note`).value || '',
+                timestamp: new Date().toISOString()
+            };
+
+            transactions.unshift(transaction);
+            e.target.reset();
+            document.getElementById(`${prefix}Date`).valueAsDate = new Date();
+
+            // Sync to Google Sheets
+            if (sheetUrl) {
+                await syncAdd(transaction);
+            }
+
+            updateUI();
+            showToast(type === 'income' ? 'تم إضافة الدخل ✓' : 'تم إضافة المصروف ✓');
+        }
+
+        // Update UI
+        function updateUI() {
+            const totalIncome = transactions
+                .filter(t => t.type === 'income')
+                .reduce((sum, t) => sum + t.amount, 0);
+
+            const totalExpense = transactions
+                .filter(t => t.type === 'expense')
+                .reduce((sum, t) => sum + t.amount, 0);
+
+            const balance = totalIncome - totalExpense;
+
+            document.getElementById('incomeValue').textContent = formatCurrency(totalIncome);
+            document.getElementById('expenseValue').textContent = formatCurrency(totalExpense);
+            document.getElementById('balanceValue').textContent = formatCurrency(balance);
+
+            if (currentTab === 'history') renderTransactions();
+        }
+
+        // Render transactions
+        function renderTransactions() {
+            const filter = document.getElementById('historyFilter').value;
+            let filtered = transactions;
+
+            if (filter === 'income') filtered = transactions.filter(t => t.type === 'income');
+            if (filter === 'expense') filtered = transactions.filter(t => t.type === 'expense');
+
+            if (filtered.length === 0) {
+                document.getElementById('transactionsList').innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-inbox"></i>
+                        <p>لا توجد معاملات بعد</p>
+                    </div>
+                `;
+                return;
+            }
+
+            document.getElementById('transactionsList').innerHTML = filtered.map(t => {
+                const cat = categories[t.category] || categories.other;
+                return `
+                    <div class="transaction-card">
+                        <div class="trans-icon ${t.type} ${cat.class}">
+                            <i class="fas ${cat.icon}"></i>
+                        </div>
+                        <div class="trans-info">
+                            <div class="trans-category">${cat.label}${t.note ? ' - ' + escapeHtml(t.note) : ''}</div>
+                            <div class="trans-date">${formatDate(t.date)}</div>
+                        </div>
+                        <div class="trans-amount ${t.type}">
+                            ${t.type === 'income' ? '+' : '-'}${formatCurrency(t.amount)}
+                        </div>
+                        <button class="btn-delete" onclick="openConfirm('${t.id}')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Format helpers
+        function formatCurrency(amount) {
+            return amount.toLocaleString('ar-SA', { minimumFractionDigits: 2 }) + ' ر.س';
+        }
+
+        function formatDate(dateStr) {
+            return new Date(dateStr).toLocaleDateString('ar-SA', { day: 'numeric', month: 'short', year: 'numeric' });
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Settings
+        function openSettings() {
+            document.getElementById('sheetUrl').value = sheetUrl;
+            document.getElementById('settingsModal').classList.add('active');
+        }
+
+        function closeSettings() {
+            document.getElementById('settingsModal').classList.remove('active');
+        }
+
+        async function saveSettings() {
+            const url = document.getElementById('sheetUrl').value.trim();
+            if (!url) {
+                sheetUrl = '';
+                updateSyncStatus(false);
+                closeSettings();
+                showToast('تم إلغاء الربط');
+                return;
+            }
+
+            sheetUrl = url;
+            showLoading(true);
+
+            try {
+                const response = await fetch(`${sheetUrl}?action=get`);
+                const data = await response.json();
+
+                if (data.success) {
+                    // Load data from sheet
+                    if (data.data && data.data.length > 0) {
+                        transactions = data.data.map(row => ({
+                            id: row.id?.toString() || Date.now().toString(),
+                            type: row.type,
+                            category: row.category,
+                            amount: parseFloat(row.amount) || 0,
+                            date: row.date,
+                            note: row.note || '',
+                            timestamp: row.timestamp
+                        })).filter(t => t.type && t.amount);
+
+                        transactions.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+                    }
+
+                    updateSyncStatus(true);
+                    updateUI();
+                    closeSettings();
+                    showToast('تم الربط بنجاح ✓');
+                } else {
+                    throw new Error(data.error || 'فشل الاتصال');
+                }
+            } catch (err) {
+                console.error('Sync error:', err);
+                updateSyncStatus(false, true);
+                showToast('فشل الربط: تأكد من الرابط');
+            }
+
+            showLoading(false);
+        }
+
+        function updateSyncStatus(connected, error = false) {
+            const status = document.getElementById('syncStatus');
+            if (connected) {
+                status.className = 'sync-status connected';
+                status.innerHTML = `
+                    <i class="fas fa-link"></i>
+                    <span>متصل بـ Google Sheets</span>
+                    <button class="btn-sync" onclick="syncData()"><i class="fas fa-sync"></i> مزامنة</button>
+                `;
+            } else if (error) {
+                status.className = 'sync-status error';
+                status.innerHTML = `
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <span>فشل الاتصال</span>
+                    <button class="btn-sync" onclick="openSettings()">إعادة المحاولة</button>
+                `;
+            } else {
+                status.className = 'sync-status';
+                status.innerHTML = `
+                    <i class="fas fa-link-slash"></i>
+                    <span>غير متصل بـ Google Sheets</span>
+                    <button class="btn-sync" onclick="openSettings()">إعداد</button>
+                `;
+            }
+        }
+
+        // Sync functions
+        async function syncData() {
+            if (!sheetUrl) return;
+
+            const btn = document.querySelector('.btn-sync');
+            btn.classList.add('syncing');
+            btn.disabled = true;
+
+            try {
+                const response = await fetch(`${sheetUrl}?action=get`);
+                const data = await response.json();
+
+                if (data.success && data.data) {
+                    transactions = data.data.map(row => ({
+                        id: row.id?.toString() || Date.now().toString(),
+                        type: row.type,
+                        category: row.category,
+                        amount: parseFloat(row.amount) || 0,
+                        date: row.date,
+                        note: row.note || '',
+                        timestamp: row.timestamp
+                    })).filter(t => t.type && t.amount);
+
+                    transactions.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+                    updateUI();
+                    showToast('تمت المزامنة ✓');
+                }
+            } catch (err) {
+                console.error('Sync error:', err);
+                showToast('فشلت المزامنة');
+            }
+
+            btn.classList.remove('syncing');
+            btn.disabled = false;
+        }
+
+        async function syncAdd(transaction) {
+            try {
+                await fetch(`${sheetUrl}?action=add&row=${encodeURIComponent(JSON.stringify(transaction))}`);
+            } catch (err) {
+                console.error('Add sync error:', err);
+            }
+        }
+
+        async function syncDelete(id) {
+            try {
+                await fetch(`${sheetUrl}?action=delete&id=${id}`);
+            } catch (err) {
+                console.error('Delete sync error:', err);
+            }
+        }
+
+        // Delete confirmation
+        function openConfirm(id) {
+            deleteId = id;
+            document.getElementById('confirmModal').classList.add('active');
+        }
+
+        function closeConfirm() {
+            document.getElementById('confirmModal').classList.remove('active');
+            deleteId = null;
+        }
+
+        async function confirmDelete() {
+            if (deleteId) {
+                transactions = transactions.filter(t => t.id !== deleteId);
+
+                if (sheetUrl) {
+                    await syncDelete(deleteId);
+                }
+
+                closeConfirm();
+                updateUI();
+                showToast('تم الحذف ✓');
+            }
+        }
+
+        // Helpers
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2500);
+        }
+
+        function showLoading(show) {
+            document.getElementById('loading').classList.toggle('active', show);
+        }
+
+        // Close modals on overlay click
+        document.querySelectorAll('.modal-overlay').forEach(modal => {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    modal.classList.remove('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
